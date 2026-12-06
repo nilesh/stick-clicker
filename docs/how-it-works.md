@@ -35,22 +35,63 @@ The loop runs every 5 ms and does these things in order:
 2. Track the Bluetooth link state (see below).
 3. Handle Button A and B: send the key now, or queue it if the link is not ready.
 4. Send a queued key once the link is ready, or drop it after 15 s.
-5. Handle Button C: short press turns the screen on, a 2 s hold powers off.
+5. Handle Button C: a tap steps through the timer and help views, a 2 s hold powers
+   off.
 6. Read the battery every 5 s.
-7. Turn the screen off 5 s after the last press. Enter deep sleep after 10 min.
+7. Redraw the screen if something changed, and turn it off when its time is up.
+8. Enter deep sleep after 10 min without a press.
 
 Timing uses `millis()`. The only blocking waits are in the power-off sequence.
+
+## Screen
+
+Every frame is drawn into an off-screen buffer (`M5Canvas`, 135 x 240 pixels, 16-bit,
+65 KB, kept in the external RAM) and pushed to the display in one go. That removes
+flicker and keeps the internal heap free for Bluetooth.
+
+`composeFrame()` picks what to draw from the current state, in this order:
+
+1. A help page, if one is open.
+2. The waiting ring, if a press is queued.
+3. "Pair me" or "Looking for your Mac", if no computer is connected. Which one depends
+   on whether a pairing is stored (`NimBLEDevice::getNumBonds()`).
+4. The Next / Back view, or the talk timer view.
+
+Each view keeps the screen on for its own time (`ACTION_VIEW_MS`, `GLANCE_VIEW_MS`,
+`HELP_VIEW_MS`). The screen is redrawn when something changes, once a second for the
+timer, and five times a second while the waiting ring is showing. Nothing is drawn
+while the screen is off.
+
+Colours are written as 24-bit values of type `uint32_t`. M5GFX treats `uint32_t` as
+RGB888 and converts to the panel's format.
+
+## Talk timer
+
+The timer starts on the first slide press and shows minutes and seconds, then hours
+after one hour. Its start time, the press counts and the reason for the last sleep are
+`RTC_DATA_ATTR` variables. They live in the chip's RTC memory, so they survive deep
+sleep and reset on a power-on.
+
+Elapsed time comes from the system clock (`gettimeofday`), which keeps counting during
+deep sleep on the chip's low-power clock. That clock is less accurate than the main
+crystal, so expect a few seconds of drift over a long sleep.
+
+`sleepReason` records why the chip went to sleep. It separates two cases that look the
+same to the chip, because both wake through ext0:
+
+- Idle sleep, woken by Button A or B: keep the timer, queue the key.
+- Power-off on USB, woken by Button C: start fresh, send nothing.
 
 ## Bluetooth link states
 
 A BLE connection is not usable for keys the moment it connects. The firmware tracks
-three stages and shows them on the status line.
+three stages and shows them in the status bar.
 
-| Stage | Meaning | Status line |
+| Stage | Meaning | Status bar |
 |---|---|---|
-| Not connected | Advertising, waiting for the Mac | waiting for Mac |
-| Connected | Link is up, not yet usable | linking... |
-| Ready for keys | Encrypted, Mac subscribed, settle time passed | connected |
+| Not connected | Advertising, waiting for the Mac | no Mac |
+| Connected | Link is up, not yet usable | linking |
+| Ready for keys | Encrypted, Mac subscribed, settle time passed | Mac |
 
 `hostListening()` checks the first two conditions directly: the connection is
 encrypted, and the Mac has subscribed to an input report characteristic of the HID
@@ -76,7 +117,7 @@ state.
 A press made while the link is not ready is stored in a single slot (`pendingKey`)
 and sent when the link becomes ready. This covers the press that wakes the Stick from
 deep sleep. A second press replaces the first, so an impatient double press moves one
-slide, not two. A queued press is dropped after 15 s with "no link" on screen.
+slide, not two. A queued press is dropped after 15 s and the screen shows "Not sent".
 
 ## Extra key-up
 
@@ -119,7 +160,7 @@ been released once. Otherwise the Stick would switch itself off again.
 
 - CPU clock lowered to 80 MHz, the minimum for Bluetooth.
 - Motion sensor put to sleep. Microphone and buzzer are not initialised.
-- Screen and backlight off 5 s after the last press.
+- Screen and backlight off a few seconds after the last press.
 - Deep sleep after 10 minutes idle.
 
 Battery runtime has not been measured.

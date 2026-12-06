@@ -29,14 +29,14 @@ battery. Power off, then plug in.
 The percentage is estimated from battery voltage. Voltage reads higher while charging,
 so the number is optimistic on USB and drops when unplugged.
 
-## "waiting for Mac" never changes
+## "Looking for your Mac" or "Pair me" never changes
 
 - Check Bluetooth is on and the Mac is within a few metres.
 - If the Stick was paired with another computer, remove it there first.
 - To pair again from scratch: on the Mac, open Bluetooth settings and choose Forget
   This Device for "Stick Clicker", then connect again.
 
-## The screen says "connected" but slides do not move
+## The status bar says "Mac" but slides do not move
 
 - The slideshow window must be the active window. The Stick sends plain arrow keys.
 - Check the serial log for `[BLE] sent Right Arrow`. If the line is there, the key left
@@ -50,7 +50,7 @@ add to it.
 
 To make this rarer, raise `SLEEP_AFTER_SECONDS` in `src/main.cpp`. That costs battery.
 
-## "no link" in red
+## "Not sent" in red
 
 A queued press was dropped because the Mac did not become ready within 15 s. Check
 that the Mac is awake and Bluetooth is on, then press again.
@@ -74,3 +74,9 @@ the firmware hangs.
 ## Restore the factory firmware
 
 Use M5Burner and follow M5Stack's "StickC Plus2 restore factory firmware" guide.
+
+## The talk timer shows the wrong time
+
+- It starts on the first slide press after switching on, not at power-on.
+- It resets when the Stick is switched off.
+- A few seconds of drift after a long sleep is expected.

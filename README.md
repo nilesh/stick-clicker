@@ -9,7 +9,26 @@ Built 2026-12-06. Status: working.
 More detail: [how it works](docs/how-it-works.md) and
 [troubleshooting](docs/troubleshooting.md).
 
-![All screens](docs/screens/all-screens.png)
+<table>
+<tr>
+<td align="center"><img src="docs/screens/action-next.png" width="135" alt="Next screen"><br>Next</td>
+<td align="center"><img src="docs/screens/action-back.png" width="135" alt="Back screen"><br>Back</td>
+<td align="center"><img src="docs/screens/timer.png" width="135" alt="Talk time screen"><br>Talk time</td>
+<td align="center"><img src="docs/screens/waking.png" width="135" alt="Waking up screen"><br>Waking up</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screens/timer-not-started.png" width="135" alt="Timer not started screen"><br>Timer not started</td>
+<td align="center"><img src="docs/screens/timer-low-battery.png" width="135" alt="Low battery screen"><br>Low battery</td>
+<td align="center"><img src="docs/screens/action-not-sent.png" width="135" alt="Not sent screen"><br>Not sent</td>
+<td align="center"><img src="docs/screens/power-off.png" width="135" alt="Power off screen"><br>Power off</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screens/pair.png" width="135" alt="Pair me screen"><br>Pair me</td>
+<td align="center"><img src="docs/screens/looking-for-mac.png" width="135" alt="Looking for your Mac screen"><br>Looking for your Mac</td>
+<td align="center"><img src="docs/screens/help-buttons.png" width="135" alt="Help 1 screen"><br>Help 1</td>
+<td align="center"><img src="docs/screens/help-tips.png" width="135" alt="Help 2 screen"><br>Help 2</td>
+</tr>
+</table>
 
 These are captures from the device, not mockups. See "Screenshots" below.
 

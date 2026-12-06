@@ -152,3 +152,8 @@ computer, remove the device in Bluetooth settings on the old one first.
 - **Deep sleep on battery depends on latching the HOLD pin (G4).** M5Unified does not
   do this, so the firmware does it itself in `enterDeepSleep()`.
 - Tested with one Mac only. Other hosts may need a different `HOST_SETTLE_MS`.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The libraries this project depends on are downloaded by
+PlatformIO at build time and keep their own licenses.
